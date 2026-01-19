@@ -32,6 +32,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 /**
  * The type User controller.
@@ -50,6 +53,11 @@ public class UserController {
    *
    * @return the list
    */
+  @GetMapping("/demo")
+  public String printHello() {
+    return "Hello World!";
+  }
+  
   @GetMapping("/users")
   public List<User> getAllUsers() {
     return userRepository.findAll();
