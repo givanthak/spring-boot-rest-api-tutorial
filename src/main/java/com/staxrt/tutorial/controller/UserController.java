@@ -20,10 +20,15 @@
 
 package com.staxrt.tutorial.controller;
 
+import com.staxrt.tutorial.dto.PageResponseDto;
+import com.staxrt.tutorial.dto.UserResponseDto;
 import com.staxrt.tutorial.exception.ResourceNotFoundException;
 import com.staxrt.tutorial.model.User;
 import com.staxrt.tutorial.repository.UserRepository;
+import com.staxrt.tutorial.service.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,6 +53,9 @@ public class UserController {
   @Autowired
   private UserRepository userRepository;
 
+  @Autowired
+  UserService userService;
+
   /**
    * Get all users list.
    *
@@ -56,6 +64,17 @@ public class UserController {
   @GetMapping("/demo")
   public String printHello() {
     return "Hello World!";
+  }
+
+  @GetMapping("/users/getPaginatedusers")
+  public ResponseEntity<PageResponseDto<UserResponseDto>> getPaginatedUsers(
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "5") int size,
+      @RequestParam(defaultValue = "id") String sortBy,
+      @RequestParam(defaultValue = "asc") String direction){
+        PageResponseDto<UserResponseDto> users = userService.getUsers(page, size, sortBy, direction);
+        return ResponseEntity.ok(users);
+
   }
   
   @GetMapping("/users")
