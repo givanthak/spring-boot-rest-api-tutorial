@@ -23,6 +23,7 @@ package com.staxrt.tutorial.controller;
 import com.staxrt.tutorial.dto.PageResponseDto;
 import com.staxrt.tutorial.dto.UserResponseDto;
 import com.staxrt.tutorial.exception.ResourceNotFoundException;
+import com.staxrt.tutorial.exception.UserAlreadyExistException;
 import com.staxrt.tutorial.model.User;
 import com.staxrt.tutorial.repository.UserRepository;
 import com.staxrt.tutorial.service.UserService;
@@ -39,7 +40,6 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 
 /**
  * The type User controller.
@@ -66,93 +66,69 @@ public class UserController {
     return "Hello World!";
   }
 
-  @GetMapping("/users/getPaginatedusers")
-  public ResponseEntity<PageResponseDto<UserResponseDto>> getPaginatedUsers(
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "5") int size,
-      @RequestParam(defaultValue = "id") String sortBy,
-      @RequestParam(defaultValue = "asc") String direction){
-        PageResponseDto<UserResponseDto> users = userService.getUsers(page, size, sortBy, direction);
-        return ResponseEntity.ok(users);
-
-  }
-  
   @GetMapping("/users")
-  public List<User> getAllUsers() {
-    return userRepository.findAll();
+  public ResponseEntity<List<User>> getAllUsers() {
+    return ResponseEntity.ok(userService.findAllUserse());
   }
 
   /**
    * Gets users by id.
    *
-   * @param userId the user id
+   * @Pathvaraible userId the user id
    * @return the users by id
    * @throws ResourceNotFoundException the resource not found exception
    */
   @GetMapping("/users/{id}")
-  public ResponseEntity<User> getUsersById(@PathVariable(value = "id") Long userId)
-      throws ResourceNotFoundException {
-    User user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found on :: " + userId));
-    return ResponseEntity.ok().body(user);
+  public ResponseEntity<User> getUsersById(@PathVariable(value = "id") Long userId) {
+    return ResponseEntity.ok(userService.findByUserId(userId));
   }
 
   /**
    * Create user user.
    *
-   * @param user the user
+   * @RequestBody user
    * @return the user
    */
   @PostMapping("/users")
-  public User createUser(@Valid @RequestBody User user) {
-    return userRepository.save(user);
+  public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
+    return ResponseEntity.ok(userService.createUser(user));
   }
 
   /**
    * Update user response entity.
    *
-   * @param userId the user id
-   * @param userDetails the user details
+   * @RequestBody user the user id
+   * 
    * @return the response entity
    * @throws ResourceNotFoundException the resource not found exception
    */
   @PutMapping("/users/{id}")
   public ResponseEntity<User> updateUser(
-      @PathVariable(value = "id") Long userId, @Valid @RequestBody User userDetails)
-      throws ResourceNotFoundException {
+      @PathVariable(value = "id") Long userId, @Valid @RequestBody User userDetails) {
 
-    User user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found on :: " + userId));
-
-    user.setEmail(userDetails.getEmail());
-    user.setLastName(userDetails.getLastName());
-    user.setFirstName(userDetails.getFirstName());
-    user.setUpdatedAt(new Date());
-    final User updatedUser = userRepository.save(user);
-    return ResponseEntity.ok(updatedUser);
+    return ResponseEntity.ok(userService.updateuser(userId, userDetails));
   }
 
   /**
    * Delete user map.
    *
-   * @param userId the user id
+   * @Pathvaraible userId the user id
    * @return the map
    * @throws Exception the exception
    */
   @DeleteMapping("/user/{id}")
-  public Map<String, Boolean> deleteUser(@PathVariable(value = "id") Long userId) throws Exception {
-    User user =
-        userRepository
-            .findById(userId)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found on :: " + userId));
+  public ResponseEntity<Map<String, Boolean>> deleteUser(@PathVariable(value = "id") Long userId) {
+    return ResponseEntity.ok(userService.deleteUser(userId));
+  }
 
-    userRepository.delete(user);
-    Map<String, Boolean> response = new HashMap<>();
-    response.put("deleted", Boolean.TRUE);
-    return response;
+  @GetMapping("/users/getPaginatedusers")
+  public ResponseEntity<PageResponseDto<UserResponseDto>> getPaginatedUsers(
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "5") int size,
+      @RequestParam(defaultValue = "id") String sortBy,
+      @RequestParam(defaultValue = "asc") String direction) {
+    PageResponseDto<UserResponseDto> users = userService.getUsers(page, size, sortBy, direction);
+    return ResponseEntity.ok(users);
+
   }
 }
