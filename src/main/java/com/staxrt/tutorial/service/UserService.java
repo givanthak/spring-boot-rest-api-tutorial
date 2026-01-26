@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.staxrt.tutorial.dto.PageResponseDto;
+import com.staxrt.tutorial.dto.UserDto;
 import com.staxrt.tutorial.dto.UserResponseDto;
 import com.staxrt.tutorial.exception.ResourceNotFoundException;
 import com.staxrt.tutorial.exception.UserAlreadyExistException;
@@ -38,15 +39,33 @@ public class UserService {
 
     // create user
 
-    public User createUser(User user) {
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new UserAlreadyExistException("User already exist by email: " + user.getEmail());
+    public UserResponseDto createUser(UserDto userDto) {
+        if (userRepository.existsByEmail(userDto.getEmail())) {
+            throw new UserAlreadyExistException("User already exist by email: " + userDto.getEmail());
         }
-        return userRepository.save(user);
+        User user = new User();
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());    
+        user.setEmail(userDto.getEmail());
+        user.setCreatedAt(new Date());
+        user.setUpdatedAt(new Date());
+        user.setCreatedBy("System");
+        user.setUpdatedBy("System");
+
+        User savedUser = userRepository.save(user);
+
+    UserResponseDto responseDto = new UserResponseDto();
+        responseDto.setId(savedUser.getId());
+        responseDto.setFirstname(savedUser.getFirstName());
+        responseDto.setLastName(savedUser.getLastName());
+        responseDto.setEmail(savedUser.getEmail());
+        return responseDto;
+
+
     }
 
     // update User
-    public User updateuser(Long userId, User userDetails) {
+    public UserResponseDto updateuser(Long userId, UserDto userDetails) {
         User user = userRepository
                 .findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found on :: " + userId));
@@ -56,7 +75,13 @@ public class UserService {
         user.setFirstName(userDetails.getFirstName());
         user.setUpdatedAt(new Date());
         final User updatedUser = userRepository.save(user);
-        return updatedUser;
+
+        UserResponseDto userResponseDto = new UserResponseDto();
+        userResponseDto.setId(updatedUser.getId());
+        userResponseDto.setEmail(updatedUser.getEmail());
+        userResponseDto.setFirstname(updatedUser.getFirstName());
+        userResponseDto.setLastName(updatedUser.getLastName());
+        return userResponseDto;
     }
 
     //delete user

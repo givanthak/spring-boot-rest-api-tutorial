@@ -21,6 +21,7 @@
 package com.staxrt.tutorial.controller;
 
 import com.staxrt.tutorial.dto.PageResponseDto;
+import com.staxrt.tutorial.dto.UserDto;
 import com.staxrt.tutorial.dto.UserResponseDto;
 import com.staxrt.tutorial.exception.ResourceNotFoundException;
 import com.staxrt.tutorial.exception.UserAlreadyExistException;
@@ -90,7 +91,7 @@ public class UserController {
    * @return the user
    */
   @PostMapping("/users")
-  public ResponseEntity<User> createUser(@Valid @RequestBody User user) {
+  public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserDto user) {
     return ResponseEntity.ok(userService.createUser(user));
   }
 
@@ -103,8 +104,8 @@ public class UserController {
    * @throws ResourceNotFoundException the resource not found exception
    */
   @PutMapping("/users/{id}")
-  public ResponseEntity<User> updateUser(
-      @PathVariable(value = "id") Long userId, @Valid @RequestBody User userDetails) {
+  public ResponseEntity<UserResponseDto> updateUser(
+      @PathVariable(value = "id") Long userId, @Valid @RequestBody UserDto userDetails) {
 
     return ResponseEntity.ok(userService.updateuser(userId, userDetails));
   }

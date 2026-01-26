@@ -1,15 +1,25 @@
 package com.staxrt.tutorial.dto;
 
+import java.util.Date;
+
 public class UserResponseDto {
     private Long id;
     private String firstname;
     private String lastName;
     private String email;
+
+
+    
+   
+    public UserResponseDto() {
+    }
+   
     public UserResponseDto(Long id, String firstname, String lastName, String email) {
         this.id = id;
         this.firstname = firstname;
         this.lastName = lastName;
         this.email = email;
+        
     }
     public Long getId() {
         return id;
